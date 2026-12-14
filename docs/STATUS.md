@@ -5,8 +5,8 @@
 > El plan completo está en [`PLAN.md`](PLAN.md). Este archivo dice **dónde estamos**.
 
 **Última actualización:** 14/12/2026
-**Fase actual:** Fase 0, Preparación (casi terminada)
-**Siguiente fase:** Fase 1, MVP local
+**Fase actual:** Fase 1, MVP local (en progreso)
+**Siguiente fase:** Fase 2, Backend + nube
 
 ---
 
@@ -19,7 +19,7 @@
 | Proyecto Android | ✅ Creado (`com.kev.sealdepas`, en `android-app/`) |
 | Estructura monorepo | ✅ `android-app/` + `backend/` (vacío hasta la Fase 2) + `.gitignore` global |
 | Repositorio Git / GitHub | ✅ `git init` + primer commit + remoto `MeloGon/SealDepas` |
-| App (Fase 1) | ⬜ No iniciada |
+| App (Fase 1) | 🟡 En progreso (`domain/Calculo.kt` + 11 tests unitarios listos) |
 | Backend (Fase 2) | ⬜ No iniciado |
 | Cuentas: AI Studio | ✅ Usada (API key: pendiente de confirmar si ya se creó) |
 | Cuentas: GitHub | ✅ Creada (`MeloGon/SealDepas`) |
@@ -61,7 +61,7 @@
 
 ## Fase 1: MVP local
 
-- [ ] `domain/Calculo.kt` + tests unitarios (PLAN §6)
+- [x] `domain/Calculo.kt` + tests unitarios (PLAN §6)
 - [ ] Room: entidades Departamento, Periodo, Lectura (PLAN §7)
 - [ ] Navegación + ViewModels
 - [ ] Pantalla Departamentos (nombre, número de medidor, lectura inicial, orden)
@@ -80,9 +80,9 @@ Ver checklists en `PLAN.md` §11. Se copian aquí cuando empiece cada fase.
 
 ## Próximos pasos (en orden)
 
-1. Empezar la Fase 1 por `domain/Calculo.kt` y sus tests unitarios.
-2. Configurar Room (`data/`) con entidades `Departamento`, `Periodo` y `Lectura`.
-3. Armar navegación, ViewModels y pantallas del MVP local.
+1. Configurar Room (+ KSP) en `data/` con entidades `Departamento`, `Periodo`, `Lectura`, DAOs y repositorios.
+2. Armar navegación (Navigation Compose) + ViewModels (`StateFlow`).
+3. Construir las pantallas del MVP: Departamentos, Nuevo periodo, Lecturas, Resumen (+ WhatsApp) e Historial.
 
 ---
 
