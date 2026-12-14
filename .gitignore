@@ -1,0 +1,21 @@
+# --- Global (todo el repo) ---
+# Mac
+.DS_Store
+
+# Secretos y firmas: NUNCA subir
+.env
+*.env
+.env.*
+secrets.properties
+*.jks
+*.keystore
+
+# Fotos de prueba de medidores
+docs/fotos-prueba/
+
+# IDEs y cachés
+.idea/
+*.iml
+.kotlin/
+
+# Cada proyecto (android-app/, backend/) tiene además su propio .gitignore
