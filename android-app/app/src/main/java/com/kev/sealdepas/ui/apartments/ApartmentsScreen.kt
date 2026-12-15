@@ -45,11 +45,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -80,12 +80,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -117,21 +117,20 @@ private val dateFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/M
 
 @Composable
 fun ApartmentsScreen(
+    onShowMessage: (String) -> Unit,
     viewModel: ApartmentsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
 
-    // `LaunchedEffect` corre una coroutine cada vez que cambia `snackbarMessage`.
+    // `LaunchedEffect` corre cada vez que cambia `snackbarMessage` y delega al Snackbar raíz.
     LaunchedEffect(uiState.snackbarMessage) {
         val message = uiState.snackbarMessage ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(message)
+        onShowMessage(message)
         viewModel.onSnackbarShown()
     }
 
     ApartmentsContent(
         uiState = uiState,
-        snackbarHostState = snackbarHostState,
         onOpenCreateSheet = viewModel::onOpenCreateSheet,
         onOpenEditSheet = viewModel::onOpenEditSheet,
         onToggleActive = viewModel::onToggleActive,
@@ -148,7 +147,6 @@ fun ApartmentsScreen(
 @Composable
 private fun ApartmentsContent(
     uiState: ApartmentsUiState,
-    snackbarHostState: SnackbarHostState,
     onOpenCreateSheet: () -> Unit,
     onOpenEditSheet: (Apartment) -> Unit,
     onToggleActive: (Apartment) -> Unit,
@@ -167,7 +165,8 @@ private fun ApartmentsContent(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        // El Scaffold raíz en SealDepasNavHost ya aplica los insets del sistema y la barra inferior.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             if (uiState.apartments.isNotEmpty()) {
                 ExtendedFloatingActionButton(
@@ -257,8 +256,14 @@ private fun ApartmentsContent(
 
     val formSheet = uiState.formSheet
     if (formSheet != null) {
+        // Deshabilitamos `PartiallyExpanded` para que el sheet abra completo y el teclado nunca tape los campos.
+        val sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        )
         ModalBottomSheet(
             onDismissRequest = onDismissSheet,
+            sheetState = sheetState,
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         ) {
@@ -601,7 +606,6 @@ private fun ApartmentFormSheetContent(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .navigationBarsPadding()
             .imePadding()
             .padding(horizontal = 24.dp)
             .padding(bottom = 24.dp),
@@ -774,7 +778,6 @@ private fun ApartmentsContentPreview() {
                     ),
                 ),
             ),
-            snackbarHostState = remember { SnackbarHostState() },
             onOpenCreateSheet = {},
             onOpenEditSheet = {},
             onToggleActive = {},
@@ -794,7 +797,6 @@ private fun ApartmentsEmptyPreview() {
     SealDepasTheme {
         ApartmentsContent(
             uiState = ApartmentsUiState(isLoading = false, apartments = emptyList()),
-            snackbarHostState = remember { SnackbarHostState() },
             onOpenCreateSheet = {},
             onOpenEditSheet = {},
             onToggleActive = {},
