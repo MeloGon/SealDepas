@@ -2,11 +2,12 @@
  * ARCHIVO: SealDepasNavHost.kt (Capa: ui/navigation/)
  *
  * ¿Para qué sirve?
- * Contiene el esqueleto principal de la app: la barra de navegación inferior (`NavigationBar`)
- * y el `NavHost` que cambia entre pantallas con transiciones animadas suaves.
+ * Contiene el esqueleto principal de la app: la barra de navegación inferior (`NavigationBar`),
+ * el `SnackbarHost` global (sobre la barra inferior) y el `NavHost` que cambia entre pantallas
+ * con transiciones animadas suaves.
  *
  * Equivalencia en Flutter:
- * Un `Scaffold` con `NavigationBar` + `GoRouter` / `StatefulShellRoute`.
+ * Un `Scaffold` raíz con `NavigationBar`, `ScaffoldMessenger` y `GoRouter`.
  */
 package com.kev.sealdepas.ui.navigation
 
@@ -14,23 +15,13 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Apartment
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.rounded.Apartment
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -45,11 +36,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -58,6 +46,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.kev.sealdepas.ui.apartments.ApartmentsScreen
+import com.kev.sealdepas.ui.common.formatPeriodTitle
+import com.kev.sealdepas.ui.periods.PeriodsScreen
 import kotlinx.coroutines.launch
 
 private data class TopLevelDestination(
@@ -69,16 +59,16 @@ private data class TopLevelDestination(
 
 private val topLevelDestinations = listOf(
     TopLevelDestination(
-        route = ApartmentsRoute,
-        label = "Depas",
-        selectedIcon = Icons.Rounded.Apartment,
-        unselectedIcon = Icons.Outlined.Apartment,
-    ),
-    TopLevelDestination(
         route = PeriodsRoute,
         label = "Periodos",
         selectedIcon = Icons.Rounded.Bolt,
         unselectedIcon = Icons.Outlined.Bolt,
+    ),
+    TopLevelDestination(
+        route = ApartmentsRoute,
+        label = "Depas",
+        selectedIcon = Icons.Rounded.Apartment,
+        unselectedIcon = Icons.Outlined.Apartment,
     ),
 )
 
@@ -147,7 +137,7 @@ fun SealDepasNavHost() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = ApartmentsRoute,
+            startDestination = PeriodsRoute,
             modifier = Modifier.padding(innerPadding),
             enterTransition = {
                 fadeIn(animationSpec = tween(260)) + scaleIn(
@@ -164,68 +154,17 @@ fun SealDepasNavHost() {
             },
             popExitTransition = { fadeOut(animationSpec = tween(180)) },
         ) {
+            composable<PeriodsRoute> {
+                PeriodsScreen(
+                    onOpenPeriod = { period ->
+                        showMessage("${formatPeriodTitle(period.year, period.month)}: siguiente paso Lecturas y Resumen")
+                    },
+                    onShowMessage = showMessage,
+                )
+            }
             composable<ApartmentsRoute> {
                 ApartmentsScreen(onShowMessage = showMessage)
             }
-            composable<PeriodsRoute> {
-                PeriodsPlaceholderScreen(
-                    onGoToApartments = {
-                        navController.navigate(ApartmentsRoute) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                )
-            }
-        }
-    }
-}
-
-/** Pantalla temporal mientras construimos el flujo de Nuevo Periodo, Lecturas, Resumen e Historial. */
-@Composable
-private fun PeriodsPlaceholderScreen(
-    onGoToApartments: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(84.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Bolt,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(44.dp),
-            )
-        }
-        Spacer(modifier = Modifier.height(20.dp))
-        Text(
-            text = "Periodos y recibos",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Aquí registrarás el recibo del mes, las lecturas y el reparto para WhatsApp. Primero asegúrate de tener tus departamentos configurados.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        Button(onClick = onGoToApartments) {
-            Text("Ir a Departamentos")
         }
     }
 }
