@@ -37,8 +37,13 @@ y la app reparte el total del recibo de forma proporcional a los kWh. Lo que sob
 4. Los endpoints `/extraer/*` **solo proponen valores**; el usuario siempre confirma antes de guardar.
 5. Las fotos y los PDFs **no se guardan**; solo los números.
 6. Usar `libs.versions.toml` para todas las dependencias, con versiones estables.
-7. Arquitectura en la app: `ui/` (pantallas + ViewModels), `domain/` (modelos + cálculo), `data/` (Room, red, repositorios).
+7. Arquitectura en la app: **MVVM + UDF (`StateFlow`)** con **Hilt** (DI) y capas `ui/` (pantallas + ViewModels), `domain/` (modelos + cálculo + interfaces de repositorio), `data/` (Room, red, implementaciones de repositorios) y `di/` (módulos Hilt).
 8. Antes de cambios grandes, proponer el plan y esperar el visto bueno.
+9. **Idioma y comentarios de aprendizaje:**
+   - **Código en inglés:** nombres de archivos, clases, enums, variables, funciones, tablas y columnas SQL.
+   - **Textos de UI para el usuario final en español** (alertas visibles, etiquetas, resumen de WhatsApp).
+   - **Comentarios educativos en español** en cada archivo de código explicando para qué sirve ese archivo, cómo encaja en la arquitectura y su equivalencia en Flutter cuando ayude.
+   - **Commits en español**, agrupados por funcionalidad.
 
 ## Reglas de negocio clave (resumen de PLAN §6)
 
