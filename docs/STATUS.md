@@ -80,8 +80,9 @@ Ver checklists en `PLAN.md` §11. Se copian aquí cuando empiece cada fase.
 
 ## Próximos pasos (en orden)
 
-1. Construir la pantalla **Detalle del periodo** (`ui/perioddetail/`): pestaña **Lecturas** (por depa activo con lectura anterior automática y consumo en vivo) + pestaña **Resumen** (reparto proporcional animado, alertas, **Compartir por WhatsApp** y **Cerrar periodo**).
-2. Generar APK de release firmado y probar con el recibo real del mes.
+1. **Por probar en el celular:** pantalla **Periodos / Historial** (`ui/periods/`): crear un periodo del mes (selector de mes/año, kWh, total, tarifa en vivo, `DatePicker`), editarlo, probar borrar un borrador y verificar persistencia al reabrir la app.
+2. Construir la pantalla **Detalle del periodo** (`ui/perioddetail/`): pestaña **Lecturas** (por depa activo con lectura anterior automática y consumo en vivo) + pestaña **Resumen** (reparto proporcional animado, alertas, **Compartir por WhatsApp** y **Cerrar periodo**).
+3. Generar APK de release firmado y probar con el recibo real del mes.
 
 ---
 
