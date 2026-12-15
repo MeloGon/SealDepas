@@ -4,7 +4,7 @@
 > marca lo terminado, mueve lo siguiente a "Próximos pasos" y anota cualquier decisión nueva en la bitácora.
 > El plan completo está en [`PLAN.md`](PLAN.md). Este archivo dice **dónde estamos**.
 
-**Última actualización:** 14/12/2026
+**Última actualización:** 15/12/2026
 **Fase actual:** Fase 1, MVP local (en progreso)
 **Siguiente fase:** Fase 2, Backend + nube
 
@@ -19,7 +19,7 @@
 | Proyecto Android | ✅ Creado (`com.kev.sealdepas`, en `android-app/`) |
 | Estructura monorepo | ✅ `android-app/` + `backend/` (vacío hasta la Fase 2) + `.gitignore` global |
 | Repositorio Git / GitHub | ✅ `git init` + primer commit + remoto `MeloGon/SealDepas` |
-| App (Fase 1) | 🟡 En progreso (`domain/Calculo.kt` + 11 tests unitarios listos) |
+| App (Fase 1) | 🟡 En progreso (`domain/` en inglés, Room + repositorios + Hilt listos; 14 tests en verde) |
 | Backend (Fase 2) | ⬜ No iniciado |
 | Cuentas: AI Studio | ✅ Usada (API key: pendiente de confirmar si ya se creó) |
 | Cuentas: GitHub | ✅ Creada (`MeloGon/SealDepas`) |
@@ -61,8 +61,8 @@
 
 ## Fase 1: MVP local
 
-- [x] `domain/Calculo.kt` + tests unitarios (PLAN §6)
-- [ ] Room: entidades Departamento, Periodo, Lectura (PLAN §7)
+- [x] `domain/BillingCalculator.kt` + tests unitarios (PLAN §6)
+- [x] Room: entidades `Apartment`, `BillingPeriod`, `MeterReading` (PLAN §7) + DAOs + repositorios + Hilt DI
 - [ ] Navegación + ViewModels
 - [ ] Pantalla Departamentos (nombre, número de medidor, lectura inicial, orden)
 - [ ] Pantalla Nuevo periodo (total, kWh y fecha del recibo a mano)
@@ -80,9 +80,9 @@ Ver checklists en `PLAN.md` §11. Se copian aquí cuando empiece cada fase.
 
 ## Próximos pasos (en orden)
 
-1. Configurar Room (+ KSP) en `data/` con entidades `Departamento`, `Periodo`, `Lectura`, DAOs y repositorios.
-2. Armar navegación (Navigation Compose) + ViewModels (`StateFlow`).
-3. Construir las pantallas del MVP: Departamentos, Nuevo periodo, Lecturas, Resumen (+ WhatsApp) e Historial.
+1. Agregar Navigation Compose + Hilt Navigation Compose (`ui/navigation/`) y armar la pantalla **Departamentos** (con `ViewModel` + `StateFlow`).
+2. Construir las pantallas **Nuevo periodo**, **Lecturas**, **Resumen** (+ WhatsApp) e **Historial**.
+3. Generar APK de release firmado y probar con el recibo real del mes.
 
 ---
 
@@ -101,6 +101,8 @@ Ver checklists en `PLAN.md` §11. Se copian aquí cuando empiece cada fase.
 | 14/12/2026 | Monorepo con `android-app/` y `backend/` como proyectos Gradle independientes | Separar app y backend; cada uno se abre en su IDE |
 | 14/12/2026 | El desarrollo se hará con Gemini CLI como asistente | Preferencia del autor; contexto en `GEMINI.md` |
 | 14/12/2026 | Subir `compileSdk` a `37.2` (`minorApiLevel = 2`) | Requerido por Compose 1.13.1 (`composeBom 2026.12.00`), que exige API ≥ 37.1 |
+| 14/12/2026 | Arquitectura MVVM + UDF (`StateFlow`) + **Hilt** (`2.61`) + **Room** (`2.8.5`) con KSP (`2.3.15`) | Estándar actual del mercado Android nativo; `kotlin-metadata-jvm` alineado a `2.5.0` para Hilt |
+| 15/12/2026 | Código en inglés + comentarios educativos en español en cada archivo + commits en español | Estándar profesional del mercado para código y apoyo de aprendizaje en español |
 
 ---
 
