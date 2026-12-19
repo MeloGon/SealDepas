@@ -62,6 +62,7 @@ class ApartmentsViewModel @Inject constructor(
         initialValue = ApartmentsUiState(),
     )
 
+    /** Abre el formulario de creación sugiriendo automáticamente el siguiente número de orden libre. */
     fun onOpenCreateSheet() {
         val nextOrder = (uiState.value.apartments.maxOfOrNull { it.displayOrder } ?: 0) + 1
         formSheetState.value = ApartmentFormState(
@@ -108,6 +109,9 @@ class ApartmentsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Activa o desactiva un departamento sin borrarlo de la BD, preservando su historial de lecturas.
+     */
     fun onToggleActive(apartment: Apartment) {
         viewModelScope.launch {
             val updated = apartment.copy(isActive = !apartment.isActive)
@@ -120,6 +124,10 @@ class ApartmentsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Valida nombre, orden y lectura inicial (siempre en `BigDecimal`) y decide si crear un
+     * registro nuevo o actualizar uno existente en Room.
+     */
     fun onSaveApartment() {
         val form = formSheetState.value ?: return
 

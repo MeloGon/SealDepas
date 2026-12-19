@@ -45,6 +45,7 @@ class LocalBillingPeriodRepository @Inject constructor(
     override suspend fun createPeriod(period: BillingPeriod): Int =
         billingPeriodDao.insert(period.toEntity()).toInt()
 
+    /** Actualiza los datos del recibo de un periodo solo si aún está en estado DRAFT. */
     override suspend fun updatePeriod(period: BillingPeriod) {
         val current = billingPeriodDao.getById(period.id)
         check(current != null) { "El periodo ${period.id} no existe" }
@@ -52,6 +53,11 @@ class LocalBillingPeriodRepository @Inject constructor(
         billingPeriodDao.update(period.toEntity())
     }
 
+    /**
+     * Crea o actualiza la lectura de un departamento dentro de un periodo borrador.
+     * Si el periodo ya está CLOSED lanza error; si ya existía una lectura para ese depa,
+     * conserva su `id` para hacer UPDATE en vez de borrar y reinsertar.
+     */
     override suspend fun saveReading(reading: MeterReading) {
         val period = billingPeriodDao.getById(reading.periodId)
         check(period != null) { "El periodo ${reading.periodId} no existe" }
@@ -78,6 +84,13 @@ class LocalBillingPeriodRepository @Inject constructor(
         billingPeriodDao.deleteDraft(periodId)
     }
 
+    /**
+     * Determina la lectura base ("lectura anterior") de un departamento para un mes dado:
+     * - Si existe una lectura en un periodo cerrado previo y su fecha es igual o posterior a
+     *   `apartment.initialDate`, usa esa lectura.
+     * - Si no hay historial previo, o si el usuario cambió de medidor (actualizando `initialDate`
+     *   a una fecha más reciente), usa `apartment.initialReading`.
+     */
     override suspend fun getPreviousReading(
         apartment: Apartment,
         year: Int,

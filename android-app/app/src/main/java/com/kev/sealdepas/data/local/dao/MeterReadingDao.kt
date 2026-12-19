@@ -25,6 +25,10 @@ interface MeterReadingDao {
     @Query("SELECT * FROM meter_readings WHERE period_id = :periodId AND apartment_id = :apartmentId LIMIT 1")
     suspend fun getByPeriodAndApartment(periodId: Int, apartmentId: Int): MeterReadingEntity?
 
+    /**
+     * Busca la lectura más reciente de un departamento en un periodo ya CERRADO y cronológicamente
+     * anterior a `(year, month)`. Se usa como "lectura anterior" para calcular el consumo del mes.
+     */
     @Query(
         """
         SELECT r.* FROM meter_readings r

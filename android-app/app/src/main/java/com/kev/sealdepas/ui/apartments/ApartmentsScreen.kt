@@ -115,6 +115,10 @@ import java.time.format.DateTimeFormatter
 
 private val dateFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
+/**
+ * Punto de entrada conectado a Hilt (`hiltViewModel()`): recolecta el `StateFlow` del ViewModel
+ * y delega el dibujado puro a [ApartmentsContent] (patrón State Hoisting).
+ */
 @Composable
 fun ApartmentsScreen(
     onShowMessage: (String) -> Unit,
@@ -372,6 +376,7 @@ private fun ApartmentsHeaderBanner(
     }
 }
 
+/** Tarjeta de un departamento: anima opacidad y color del badge al activar o desactivar. */
 @Composable
 private fun ApartmentCard(
     apartment: Apartment,
@@ -592,6 +597,7 @@ private fun EmptyApartmentsState(
     }
 }
 
+/** Contenido del `ModalBottomSheet` de creación/edición; se abre expandido para evitar que el teclado lo tape. */
 @Composable
 private fun ApartmentFormSheetContent(
     form: ApartmentFormState,

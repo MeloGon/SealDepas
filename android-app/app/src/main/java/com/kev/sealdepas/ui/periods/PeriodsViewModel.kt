@@ -46,6 +46,10 @@ class PeriodsViewModel @Inject constructor(
     private val pendingDeleteState = MutableStateFlow<BillingPeriod?>(null)
     private val snackbarMessageState = MutableStateFlow<String?>(null)
 
+    /**
+     * `StateFlow` derivado reactivamente: une periodos, depas activos y controles locales.
+     * Equivalente a combinar dos `StreamProvider` con estado local en Riverpod.
+     */
     val uiState: StateFlow<PeriodsUiState> = combine(
         billingPeriodRepository.observeAll(),
         apartmentRepository.observeActive(),
@@ -67,6 +71,7 @@ class PeriodsViewModel @Inject constructor(
         initialValue = PeriodsUiState(),
     )
 
+    /** Abre el formulario de nuevo periodo proponiendo el mes actual (o el siguiente libre). */
     fun onOpenCreateSheet() {
         val existing = uiState.value.periods.map { YearMonth.of(it.year, it.month) }.toSet()
         // Sugiere el mes actual; si ya existe, avanza al siguiente mes disponible.
@@ -121,6 +126,10 @@ class PeriodsViewModel @Inject constructor(
         formSheetState.update { it?.copy(billTotalInput = normalized, totalError = null) }
     }
 
+    /**
+     * Valida que `billKwh > 0`, `billTotal >= 0` y que no exista otro periodo con el mismo
+     * `(year, month)` antes de guardar en Room (evitando errores de índice único en SQLite).
+     */
     fun onSavePeriod() {
         val form = formSheetState.value ?: return
 
@@ -218,6 +227,7 @@ class PeriodsViewModel @Inject constructor(
         snackbarMessageState.value = null
     }
 
+    /** Acepta coma o punto decimal (por teclados en español) y rechaza caracteres no numéricos. */
     private fun normalizeDecimalInput(raw: String): String? {
         val normalized = raw.replace(',', '.')
         return if (normalized.count { it == '.' } <= 1 && normalized.all { it.isDigit() || it == '.' }) {

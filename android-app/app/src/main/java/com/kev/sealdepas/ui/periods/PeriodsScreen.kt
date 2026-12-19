@@ -113,6 +113,10 @@ import com.kev.sealdepas.ui.theme.SealDepasTheme
 import java.math.BigDecimal
 import java.time.LocalDate
 
+/**
+ * Conecta [PeriodsViewModel] con Hilt y delega la UI pura a [PeriodsContent] para mantener
+ * previsualizaciones (`@Preview`) independientes de Room y Hilt.
+ */
 @Composable
 fun PeriodsScreen(
     onOpenPeriod: (BillingPeriod) -> Unit,
@@ -665,6 +669,7 @@ private fun EmptyPeriodsState(
     }
 }
 
+/** Formulario del `ModalBottomSheet` para crear o editar un borrador con selector animado de mes/año. */
 @Composable
 private fun PeriodFormSheetContent(
     form: PeriodFormState,

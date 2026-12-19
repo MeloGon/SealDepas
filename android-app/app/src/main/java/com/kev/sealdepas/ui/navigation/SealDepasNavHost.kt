@@ -79,6 +79,10 @@ private val topLevelDestinations = listOf(
     ),
 )
 
+/**
+ * Composable raíz de navegación: coordina `NavHost`, la `NavigationBar` (visible solo en pestañas
+ * principales) y un único `SnackbarHost` global compartido por todas las pantallas.
+ */
 @Composable
 fun SealDepasNavHost() {
     val navController = rememberNavController()

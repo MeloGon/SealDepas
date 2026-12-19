@@ -190,6 +190,10 @@ class PeriodDetailViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Valida la lectura ingresada con `BigDecimal` y la guarda en Room como lectura manual.
+     * Permite guardar incluso si es menor a la anterior para que el usuario vea la alerta en Resumen.
+     */
     fun onSaveReading() {
         val form = localControls.value.readingSheet ?: return
         if (uiState.value.isClosed) return
@@ -241,6 +245,10 @@ class PeriodDetailViewModel @Inject constructor(
         localControls.update { it.copy(showCloseConfirmDialog = false) }
     }
 
+    /**
+     * Congela el periodo como CLOSED en Room y cambia a la pestaña Resumen.
+     * A partir de aquí sus lecturas quedan inmutables y sirven como base para el siguiente mes.
+     */
     fun onConfirmClosePeriod() {
         if (!uiState.value.canClosePeriod) return
         localControls.update { it.copy(showCloseConfirmDialog = false) }

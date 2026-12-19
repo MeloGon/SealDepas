@@ -125,6 +125,10 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
 
+/**
+ * Conecta [PeriodDetailViewModel] con los servicios nativos de Android (`Intent.ACTION_SEND` para
+ * WhatsApp y `ClipboardManager` para copiar) y delega el dibujado a [PeriodDetailContent].
+ */
 @Composable
 fun PeriodDetailScreen(
     onBack: () -> Unit,
@@ -402,6 +406,7 @@ private fun PeriodStatusBadge(
     }
 }
 
+/** Pestaña de Lecturas: muestra el progreso animado y la lista de departamentos del periodo. */
 @Composable
 private fun ReadingsTabContent(
     uiState: PeriodDetailUiState,
@@ -713,6 +718,7 @@ private fun ApartmentReadingCard(
     }
 }
 
+/** Pestaña de Resumen: alertas, reparto proporcional animado, casa de adelante, WhatsApp y cierre. */
 @Composable
 private fun SummaryTabContent(
     uiState: PeriodDetailUiState,
@@ -1039,6 +1045,7 @@ private fun MainHouseSummaryCard(
     }
 }
 
+/** Hoja inferior para ingresar o corregir la lectura de un depa con consumo calculado en vivo. */
 @Composable
 private fun ReadingFormSheetContent(
     form: ReadingFormState,
