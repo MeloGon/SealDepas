@@ -23,3 +23,11 @@ data object PeriodsRoute
 /** Ruta de la pantalla de gestión de departamentos y medidores. */
 @Serializable
 data object ApartmentsRoute
+
+/**
+ * Ruta de la pantalla de detalle de un periodo (Lecturas + Resumen + WhatsApp).
+ * Recibe `periodId` tipado como Int: Navigation Compose lo serializa y el ViewModel
+ * lo recupera automáticamente con `savedStateHandle.toRoute<PeriodDetailRoute>()`.
+ */
+@Serializable
+data class PeriodDetailRoute(val periodId: Int)
