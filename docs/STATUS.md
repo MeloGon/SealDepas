@@ -19,7 +19,7 @@
 | Proyecto Android | ✅ Creado (`com.kev.sealdepas`, en `android-app/`) |
 | Estructura monorepo | ✅ `android-app/` + `backend/` (vacío hasta la Fase 2) + `.gitignore` global |
 | Repositorio Git / GitHub | ✅ `git init` + primer commit + remoto `MeloGon/SealDepas` |
-| App (Fase 1) | ✅ MVP funcional completo (23 tests en verde; falta probar flujo completo y generar APK release) |
+| App (Fase 1) | ✅ MVP local completo y probado en celular (23 tests en verde; falta solo APK release firmado) |
 | Backend (Fase 2) | ⬜ No iniciado |
 | Cuentas: AI Studio | ✅ Usada (API key: pendiente de confirmar si ya se creó) |
 | Cuentas: GitHub | ✅ Creada (`MeloGon/SealDepas`) |
@@ -80,9 +80,9 @@ Ver checklists en `PLAN.md` §11. Se copian aquí cuando empiece cada fase.
 
 ## Próximos pasos (en orden)
 
-1. **Por probar en el celular:** abrir el periodo creado, registrar lecturas de cada depa en la pestaña **Lecturas**, revisar el reparto y alertas en **Resumen**, probar **Compartir por WhatsApp** / **Copiar resumen** y **Cerrar periodo**.
-2. Generar APK de release firmado (¡guardar el keystore en el gestor de contraseñas!) y usarla con el recibo real del mes.
-3. Arrancar **Fase 2: Backend Ktor + PostgreSQL en Neon + Render** (carpeta `backend/`).
+1. Decidir si generar primero el **APK de release firmado** de Fase 1 (guardar el keystore en el gestor de contraseñas) o arrancar directo con la **Fase 2: Backend Ktor** (`backend/`).
+2. **Fase 2 — Backend Ktor:** crear proyecto Gradle independiente en `backend/` con `/health` y tests locales (`testApplication`), conectar PostgreSQL en Neon (HikariCP + Flyway + Exposed), desplegar en Render (Docker) y conectar la app Android.
+3. Con el backend arriba, elegir si implementar primero **Cámara + Gemini Flash** (`/extraer/medidor`) o **PDF de SEAL** (`/extraer/recibo`).
 
 ---
 

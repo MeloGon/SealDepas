@@ -42,7 +42,7 @@ y la app reparte el total del recibo de forma proporcional a los kWh. Lo que sob
 9. **Idioma y comentarios de aprendizaje:**
    - **Código en inglés:** nombres de archivos, clases, enums, variables, funciones, tablas y columnas SQL.
    - **Textos de UI para el usuario final en español** (alertas visibles, etiquetas, resumen de WhatsApp).
-   - **Comentarios educativos en español** en cada archivo de código explicando para qué sirve ese archivo, cómo encaja en la arquitectura y su equivalencia en Flutter cuando ayude.
+   - **Comentarios educativos en español** en cada archivo de código explicando para qué sirve ese archivo, cómo encaja en la arquitectura y su equivalencia en Flutter cuando ayude; además, comentarios concisos en los métodos/funciones con lógica de negocio o patrones clave de Kotlin/Android/Compose (sin comentar lo obvio).
    - **Commits en español**, agrupados por funcionalidad.
 
 ## Reglas de negocio clave (resumen de PLAN §6)
