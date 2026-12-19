@@ -19,7 +19,7 @@
 | Proyecto Android | ✅ Creado (`com.kev.sealdepas`, en `android-app/`) |
 | Estructura monorepo | ✅ `android-app/` + `backend/` (vacío hasta la Fase 2) + `.gitignore` global |
 | Repositorio Git / GitHub | ✅ `git init` + primer commit + remoto `MeloGon/SealDepas` |
-| App (Fase 1) | 🟡 En progreso (dominio, Room, Hilt, navegación, Departamentos y Periodos/Historial listos; 20 tests en verde) |
+| App (Fase 1) | ✅ MVP funcional completo (23 tests en verde; falta probar flujo completo y generar APK release) |
 | Backend (Fase 2) | ⬜ No iniciado |
 | Cuentas: AI Studio | ✅ Usada (API key: pendiente de confirmar si ya se creó) |
 | Cuentas: GitHub | ✅ Creada (`MeloGon/SealDepas`) |
@@ -66,8 +66,8 @@
 - [x] Navegación tipada (`Navigation Compose` + `@Serializable`) + tema Material 3 propio
 - [x] Pantalla Departamentos (nombre, número de medidor, lectura inicial, orden, activo/inactivo, animaciones y tests del ViewModel)
 - [x] Pantalla Nuevo periodo + Historial (`ui/periods/`): crear/editar/borrar borradores, mes/año único, fecha de recibo y tests del ViewModel
-- [ ] Pantalla Lecturas (una por depa, a mano)
-- [ ] Pantalla Resumen + alertas + compartir por WhatsApp
+- [x] Pantalla Lecturas (integrada en `ui/perioddetail/`: lectura anterior automática, progreso animado y consumo en vivo)
+- [x] Pantalla Resumen + alertas + compartir por WhatsApp + copiar texto + cerrar periodo (`ui/perioddetail/` + tests del ViewModel)
 - [x] Pantalla Historial (integrada en la pestaña Periodos)
 - [ ] APK de release firmado (¡guardar el keystore!)
 - [ ] Usarla con el recibo real del mes
@@ -80,9 +80,9 @@ Ver checklists en `PLAN.md` §11. Se copian aquí cuando empiece cada fase.
 
 ## Próximos pasos (en orden)
 
-1. **Por probar en el celular:** pantalla **Periodos / Historial** (`ui/periods/`): crear el primer periodo del mes (selector de mes/año, kWh, total S/ y costo real con IGV/cargos en vivo), editarlo, probar borrar un borrador y verificar persistencia al reabrir la app.
-2. Construir la pantalla **Detalle del periodo** (`ui/perioddetail/`): pestaña **Lecturas** (por depa activo con lectura anterior automática y consumo en vivo) + pestaña **Resumen** (reparto proporcional animado, alertas, **Compartir por WhatsApp** y **Cerrar periodo**).
-3. Generar APK de release firmado y probar con el recibo real del mes.
+1. **Por probar en el celular:** abrir el periodo creado, registrar lecturas de cada depa en la pestaña **Lecturas**, revisar el reparto y alertas en **Resumen**, probar **Compartir por WhatsApp** / **Copiar resumen** y **Cerrar periodo**.
+2. Generar APK de release firmado (¡guardar el keystore en el gestor de contraseñas!) y usarla con el recibo real del mes.
+3. Arrancar **Fase 2: Backend Ktor + PostgreSQL en Neon + Render** (carpeta `backend/`).
 
 ---
 
