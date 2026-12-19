@@ -35,7 +35,6 @@ data class PeriodFormState(
     val month: Int = LocalDate.now().monthValue,
     val billKwhInput: String = "",
     val billTotalInput: String = "",
-    val billReadingDate: LocalDate = LocalDate.now(),
     val duplicateError: String? = null,
     val kwhError: String? = null,
     val totalError: String? = null,

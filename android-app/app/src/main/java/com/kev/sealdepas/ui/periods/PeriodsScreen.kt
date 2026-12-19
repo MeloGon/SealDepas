@@ -3,18 +3,16 @@
  *
  * ¿Para qué sirve?
  * Dibuja la pantalla de Periodos / Historial mensual y el formulario `ModalBottomSheet`
- * para registrar o editar los datos del recibo de luz (mes/año, kWh, monto total y fecha).
+ * para registrar o editar los datos esenciales del recibo de luz (mes/año, kWh y monto total).
  *
  * Detalles de Compose destacados aquí:
  * - `rememberBottomSheetState` sin `PartiallyExpanded`: abre completo para que el teclado
  *   nunca tape los campos.
- * - `DatePickerDialog` de Material 3: usa `ZoneOffset.UTC` al convertir milisegundos <-> `LocalDate`
- *   para evitar el clásico error de desfase de 1 día por zona horaria.
  * - `AnimatedContent` y `AnimatedVisibility` para transiciones suaves en el selector de mes
- *   y el cálculo en vivo de la tarifa por kWh.
+ *   y el cálculo en vivo del costo real por kWh (con IGV y cargos).
  *
  * Equivalencia en Flutter:
- * Un `Scaffold` con `ListView.builder`, `showModalBottomSheet` y `showDatePicker`.
+ * Un `Scaffold` con `ListView.builder` y `showModalBottomSheet`.
  */
 package com.kev.sealdepas.ui.periods
 
@@ -61,7 +59,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -73,8 +70,6 @@ import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -82,7 +77,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
@@ -90,14 +84,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -120,9 +111,7 @@ import com.kev.sealdepas.ui.common.formatSolesDisplay
 import com.kev.sealdepas.ui.common.formatUnitRatePerKwh
 import com.kev.sealdepas.ui.theme.SealDepasTheme
 import java.math.BigDecimal
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 
 @Composable
 fun PeriodsScreen(
@@ -148,7 +137,6 @@ fun PeriodsScreen(
         onNextMonth = viewModel::onNextMonth,
         onBillKwhChanged = viewModel::onBillKwhChanged,
         onBillTotalChanged = viewModel::onBillTotalChanged,
-        onBillReadingDateChanged = viewModel::onBillReadingDateChanged,
         onSavePeriod = viewModel::onSavePeriod,
         onRequestDeleteDraft = viewModel::onRequestDeleteDraft,
         onDismissDeleteDialog = viewModel::onDismissDeleteDialog,
@@ -168,7 +156,6 @@ private fun PeriodsContent(
     onNextMonth: () -> Unit,
     onBillKwhChanged: (String) -> Unit,
     onBillTotalChanged: (String) -> Unit,
-    onBillReadingDateChanged: (LocalDate) -> Unit,
     onSavePeriod: () -> Unit,
     onRequestDeleteDraft: (BillingPeriod) -> Unit,
     onDismissDeleteDialog: () -> Unit,
@@ -316,7 +303,6 @@ private fun PeriodsContent(
                 onNextMonth = onNextMonth,
                 onBillKwhChanged = onBillKwhChanged,
                 onBillTotalChanged = onBillTotalChanged,
-                onBillReadingDateChanged = onBillReadingDateChanged,
                 onDismiss = onDismissSheet,
                 onSave = onSavePeriod,
             )
@@ -679,7 +665,6 @@ private fun EmptyPeriodsState(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PeriodFormSheetContent(
     form: PeriodFormState,
@@ -687,12 +672,9 @@ private fun PeriodFormSheetContent(
     onNextMonth: () -> Unit,
     onBillKwhChanged: (String) -> Unit,
     onBillTotalChanged: (String) -> Unit,
-    onBillReadingDateChanged: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
     onSave: () -> Unit,
 ) {
-    var showDatePicker by remember { mutableStateOf(false) }
-
     val liveUnitRate = remember(form.billKwhInput, form.billTotalInput) {
         val kwh = form.billKwhInput.trim().toBigDecimalOrNull()
         val total = form.billTotalInput.trim().toBigDecimalOrNull()
@@ -824,54 +806,11 @@ private fun PeriodFormSheetContent(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Tarifa promedio del recibo: ${liveUnitRate.orEmpty()}",
+                        text = "Costo real (con IGV y cargos): ${liveUnitRate.orEmpty()}",
                         style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                     )
                 }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        OutlinedCard(
-            onClick = { showDatePicker = true },
-            shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Rounded.CalendarMonth,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = "Fecha de lectura del recibo",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = formatShortDate(form.billReadingDate),
-                            style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
-                Text(
-                    text = "Cambiar",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
             }
         }
 
@@ -905,38 +844,6 @@ private fun PeriodFormSheetContent(
                 }
                 Text(if (form.isEditing) "Guardar cambios" else "Crear periodo")
             }
-        }
-    }
-
-    if (showDatePicker) {
-        val initialMillis = remember(form.billReadingDate) {
-            form.billReadingDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-        }
-        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        datePickerState.selectedDateMillis?.let { millis ->
-                            val selectedDate = Instant.ofEpochMilli(millis)
-                                .atZone(ZoneOffset.UTC)
-                                .toLocalDate()
-                            onBillReadingDateChanged(selectedDate)
-                        }
-                        showDatePicker = false
-                    },
-                ) {
-                    Text("Aceptar")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) {
-                    Text("Cancelar")
-                }
-            },
-        ) {
-            DatePicker(state = datePickerState)
         }
     }
 }
@@ -990,7 +897,6 @@ private fun PeriodsContentPreview() {
             onNextMonth = {},
             onBillKwhChanged = {},
             onBillTotalChanged = {},
-            onBillReadingDateChanged = {},
             onSavePeriod = {},
             onRequestDeleteDraft = {},
             onDismissDeleteDialog = {},
@@ -1013,7 +919,6 @@ private fun PeriodsEmptyPreview() {
             onNextMonth = {},
             onBillKwhChanged = {},
             onBillTotalChanged = {},
-            onBillReadingDateChanged = {},
             onSavePeriod = {},
             onRequestDeleteDraft = {},
             onDismissDeleteDialog = {},

@@ -33,7 +33,6 @@ import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Instant
-import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
 
@@ -78,7 +77,6 @@ class PeriodsViewModel @Inject constructor(
         formSheetState.value = PeriodFormState(
             year = suggested.year,
             month = suggested.monthValue,
-            billReadingDate = LocalDate.now(),
         )
     }
 
@@ -90,7 +88,6 @@ class PeriodsViewModel @Inject constructor(
             month = period.month,
             billKwhInput = formatKwhDisplay(period.billKwh),
             billTotalInput = formatSolesDisplay(period.billTotal),
-            billReadingDate = period.billReadingDate ?: LocalDate.now(),
         )
     }
 
@@ -122,10 +119,6 @@ class PeriodsViewModel @Inject constructor(
     fun onBillTotalChanged(value: String) {
         val normalized = normalizeDecimalInput(value) ?: return
         formSheetState.update { it?.copy(billTotalInput = normalized, totalError = null) }
-    }
-
-    fun onBillReadingDateChanged(date: LocalDate) {
-        formSheetState.update { it?.copy(billReadingDate = date) }
     }
 
     fun onSavePeriod() {
@@ -177,7 +170,6 @@ class PeriodsViewModel @Inject constructor(
                         original.copy(
                             year = form.year,
                             month = form.month,
-                            billReadingDate = form.billReadingDate,
                             billKwh = parsedKwh!!,
                             billTotal = normalizedTotal,
                         ),
@@ -189,7 +181,7 @@ class PeriodsViewModel @Inject constructor(
                     BillingPeriod(
                         year = form.year,
                         month = form.month,
-                        billReadingDate = form.billReadingDate,
+                        billReadingDate = null,
                         billKwh = parsedKwh!!,
                         billTotal = normalizedTotal,
                         status = PeriodStatus.DRAFT,
