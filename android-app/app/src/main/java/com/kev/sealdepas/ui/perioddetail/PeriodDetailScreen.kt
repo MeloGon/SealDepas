@@ -93,6 +93,9 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -1043,8 +1046,17 @@ private fun ReadingFormSheetContent(
     onDismiss: () -> Unit,
     onSave: () -> Unit,
 ) {
-    val previewUsage = form.previewUsageKwh
-    val isNegativePreview = previewUsage != null && previewUsage < BigDecimal.ZERO
+    // Mantenemos el texto del TextField de forma síncrona en Compose para que el cursor nunca
+    // salte al escribir rápido, y propagamos el valor filtrado al ViewModel en paralelo.
+    var inputText by remember(form.apartmentId) { mutableStateOf(form.currentReadingInput) }
+    val previewUsage = inputText.trim().toBigDecimalOrNull()?.let { it - form.previousReading }
+
+    // Guardamos el último valor válido para que la animación de salida de AnimatedVisibility
+    // nunca lea un null (evita NullPointerException al borrar todos los dígitos).
+    var lastPreviewUsage by remember(form.apartmentId) { mutableStateOf(previewUsage) }
+    if (previewUsage != null) {
+        lastPreviewUsage = previewUsage
+    }
 
     Column(
         modifier = Modifier
@@ -1074,8 +1086,14 @@ private fun ReadingFormSheetContent(
         Spacer(modifier = Modifier.height(18.dp))
 
         OutlinedTextField(
-            value = form.currentReadingInput,
-            onValueChange = onReadingInputChanged,
+            value = inputText,
+            onValueChange = { raw ->
+                val normalized = raw.replace(',', '.')
+                if (normalized.count { it == '.' } <= 1 && normalized.all { it.isDigit() || it == '.' }) {
+                    inputText = normalized
+                    onReadingInputChanged(normalized)
+                }
+            },
             label = { Text("Lectura actual del medidor") },
             placeholder = { Text("Ej. ${formatKwhDisplay(form.previousReading)}") },
             suffix = { Text("kWh") },
@@ -1097,45 +1115,48 @@ private fun ReadingFormSheetContent(
         }
 
         AnimatedVisibility(visible = previewUsage != null) {
-            Surface(
-                color = if (isNegativePreview) {
-                    MaterialTheme.colorScheme.errorContainer
-                } else {
-                    MaterialTheme.colorScheme.tertiaryContainer
-                },
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+            lastPreviewUsage?.let { usage ->
+                val isNegativePreview = usage < BigDecimal.ZERO
+                Surface(
+                    color = if (isNegativePreview) {
+                        MaterialTheme.colorScheme.errorContainer
+                    } else {
+                        MaterialTheme.colorScheme.tertiaryContainer
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
                 ) {
-                    Icon(
-                        imageVector = if (isNegativePreview) Icons.Rounded.ErrorOutline else Icons.Rounded.CheckCircle,
-                        contentDescription = null,
-                        tint = if (isNegativePreview) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.tertiary
-                        },
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = if (isNegativePreview) {
-                            "Consumo negativo (${formatKwhDisplay(previewUsage)} kWh): revisa si el número es correcto o hubo cambio de medidor."
-                        } else {
-                            "Consumo del mes: +${formatKwhDisplay(previewUsage!!)} kWh"
-                        },
-                        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-                        color = if (isNegativePreview) {
-                            MaterialTheme.colorScheme.onErrorContainer
-                        } else {
-                            MaterialTheme.colorScheme.onTertiaryContainer
-                        },
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = if (isNegativePreview) Icons.Rounded.ErrorOutline else Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            tint = if (isNegativePreview) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.tertiary
+                            },
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (isNegativePreview) {
+                                "Consumo negativo (${formatKwhDisplay(usage)} kWh): revisa si el número es correcto o hubo cambio de medidor."
+                            } else {
+                                "Consumo del mes: +${formatKwhDisplay(usage)} kWh"
+                            },
+                            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                            color = if (isNegativePreview) {
+                                MaterialTheme.colorScheme.onErrorContainer
+                            } else {
+                                MaterialTheme.colorScheme.onTertiaryContainer
+                            },
+                        )
+                    }
                 }
             }
         }

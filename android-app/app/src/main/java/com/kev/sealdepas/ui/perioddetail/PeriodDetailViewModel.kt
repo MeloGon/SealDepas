@@ -47,6 +47,12 @@ private data class PeriodDetailLocalControls(
     val snackbarMessage: String? = null,
 )
 
+private data class PeriodRoomSnapshot(
+    val period: com.kev.sealdepas.domain.BillingPeriod?,
+    val readingRows: List<ApartmentReadingRow>,
+    val billingResult: com.kev.sealdepas.domain.BillingResult?,
+)
+
 @HiltViewModel
 class PeriodDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -60,18 +66,18 @@ class PeriodDetailViewModel @Inject constructor(
         ?: savedStateHandle.toRoute<PeriodDetailRoute>().periodId
     private val localControls = MutableStateFlow(PeriodDetailLocalControls())
 
-    val uiState: StateFlow<PeriodDetailUiState> = combine(
+    // Flujo separado para consultas a Room: solo se recalcula cuando cambian los datos en BD,
+    // nunca cuando el usuario escribe en un TextField o cambia de pestaña.
+    private val roomSnapshotFlow = combine(
         billingPeriodRepository.observeById(periodId),
         billingPeriodRepository.observeReadings(periodId),
         apartmentRepository.observeAll(),
-        localControls,
-    ) { period, readings, allApartments, controls ->
+    ) { period, readings, allApartments ->
         if (period == null) {
-            return@combine PeriodDetailUiState(
+            return@combine PeriodRoomSnapshot(
                 period = null,
-                isLoading = false,
-                selectedTab = controls.selectedTab,
-                snackbarMessage = controls.snackbarMessage,
+                readingRows = emptyList(),
+                billingResult = null,
             )
         }
 
@@ -118,12 +124,23 @@ class PeriodDetailViewModel @Inject constructor(
             readings = calculationInputs,
         )
 
-        PeriodDetailUiState(
+        PeriodRoomSnapshot(
             period = period,
-            isLoading = false,
-            selectedTab = controls.selectedTab,
             readingRows = readingRows,
             billingResult = billingResult,
+        )
+    }
+
+    val uiState: StateFlow<PeriodDetailUiState> = combine(
+        roomSnapshotFlow,
+        localControls,
+    ) { snapshot, controls ->
+        PeriodDetailUiState(
+            period = snapshot.period,
+            isLoading = false,
+            selectedTab = controls.selectedTab,
+            readingRows = snapshot.readingRows,
+            billingResult = snapshot.billingResult,
             readingSheet = controls.readingSheet,
             showCloseConfirmDialog = controls.showCloseConfirmDialog,
             snackbarMessage = controls.snackbarMessage,
