@@ -6,15 +6,22 @@
  * el `SnackbarHost` global (sobre la barra inferior) y el `NavHost` que cambia entre pantallas
  * con transiciones animadas suaves.
  *
+ * Detalle importante:
+ * La barra inferior se oculta con `AnimatedVisibility` cuando el usuario entra a una pantalla
+ * secundaria como [PeriodDetailRoute], dejando espacio completo para la vista de detalle.
+ *
  * Equivalencia en Flutter:
  * Un `Scaffold` raíz con `NavigationBar`, `ScaffoldMessenger` y `GoRouter`.
  */
 package com.kev.sealdepas.ui.navigation
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -46,7 +53,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.kev.sealdepas.ui.apartments.ApartmentsScreen
-import com.kev.sealdepas.ui.common.formatPeriodTitle
+import com.kev.sealdepas.ui.perioddetail.PeriodDetailScreen
 import com.kev.sealdepas.ui.periods.PeriodsScreen
 import kotlinx.coroutines.launch
 
@@ -80,6 +87,10 @@ fun SealDepasNavHost() {
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
 
+    val isTopLevel = topLevelDestinations.any { destination ->
+        currentDestination?.hasRoute(destination.route::class) == true
+    }
+
     val showMessage: (String) -> Unit = remember(snackbarHostState, coroutineScope) {
         { message ->
             coroutineScope.launch {
@@ -106,31 +117,37 @@ fun SealDepasNavHost() {
             }
         },
         bottomBar = {
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            AnimatedVisibility(
+                visible = isTopLevel,
+                enter = slideInVertically(tween(220)) { it } + fadeIn(tween(220)),
+                exit = slideOutVertically(tween(180)) { it } + fadeOut(tween(180)),
             ) {
-                topLevelDestinations.forEach { destination ->
-                    val isSelected = currentDestination?.hasRoute(destination.route::class) == true
-                    NavigationBarItem(
-                        selected = isSelected,
-                        onClick = {
-                            navController.navigate(destination.route) {
-                                // Evita apilar copias repetidas al alternar entre pestañas.
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                ) {
+                    topLevelDestinations.forEach { destination ->
+                        val isSelected = currentDestination?.hasRoute(destination.route::class) == true
+                        NavigationBarItem(
+                            selected = isSelected,
+                            onClick = {
+                                navController.navigate(destination.route) {
+                                    // Evita apilar copias repetidas al alternar entre pestañas.
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = if (isSelected) destination.selectedIcon else destination.unselectedIcon,
-                                contentDescription = destination.label,
-                            )
-                        },
-                        label = { Text(destination.label) },
-                    )
+                            },
+                            icon = {
+                                Icon(
+                                    imageVector = if (isSelected) destination.selectedIcon else destination.unselectedIcon,
+                                    contentDescription = destination.label,
+                                )
+                            },
+                            label = { Text(destination.label) },
+                        )
+                    }
                 }
             }
         },
@@ -157,13 +174,19 @@ fun SealDepasNavHost() {
             composable<PeriodsRoute> {
                 PeriodsScreen(
                     onOpenPeriod = { period ->
-                        showMessage("${formatPeriodTitle(period.year, period.month)}: siguiente paso Lecturas y Resumen")
+                        navController.navigate(PeriodDetailRoute(periodId = period.id))
                     },
                     onShowMessage = showMessage,
                 )
             }
             composable<ApartmentsRoute> {
                 ApartmentsScreen(onShowMessage = showMessage)
+            }
+            composable<PeriodDetailRoute> {
+                PeriodDetailScreen(
+                    onBack = { navController.popBackStack() },
+                    onShowMessage = showMessage,
+                )
             }
         }
     }
