@@ -4,7 +4,7 @@
 > marca lo terminado, mueve lo siguiente a "Próximos pasos" y anota cualquier decisión nueva en la bitácora.
 > El plan completo está en [`PLAN.md`](PLAN.md). Este archivo dice **dónde estamos**.
 
-**Última actualización:** 15/12/2026
+**Última actualización:** 18/12/2026
 **Fase actual:** Fase 1, MVP local (en progreso)
 **Siguiente fase:** Fase 2, Backend + nube
 
@@ -80,7 +80,7 @@ Ver checklists en `PLAN.md` §11. Se copian aquí cuando empiece cada fase.
 
 ## Próximos pasos (en orden)
 
-1. **Por probar en el celular:** pantalla **Periodos / Historial** (`ui/periods/`): crear un periodo del mes (selector de mes/año, kWh, total, tarifa en vivo, `DatePicker`), editarlo, probar borrar un borrador y verificar persistencia al reabrir la app.
+1. **Por probar en el celular:** pantalla **Periodos / Historial** (`ui/periods/`): crear el primer periodo del mes (selector de mes/año, kWh, total S/ y costo real con IGV/cargos en vivo), editarlo, probar borrar un borrador y verificar persistencia al reabrir la app.
 2. Construir la pantalla **Detalle del periodo** (`ui/perioddetail/`): pestaña **Lecturas** (por depa activo con lectura anterior automática y consumo en vivo) + pestaña **Resumen** (reparto proporcional animado, alertas, **Compartir por WhatsApp** y **Cerrar periodo**).
 3. Generar APK de release firmado y probar con el recibo real del mes.
 
@@ -103,6 +103,7 @@ Ver checklists en `PLAN.md` §11. Se copian aquí cuando empiece cada fase.
 | 14/12/2026 | Subir `compileSdk` a `37.2` (`minorApiLevel = 2`) | Requerido por Compose 1.13.1 (`composeBom 2026.12.00`), que exige API ≥ 37.1 |
 | 14/12/2026 | Arquitectura MVVM + UDF (`StateFlow`) + **Hilt** (`2.61`) + **Room** (`2.8.5`) con KSP (`2.3.15`) | Estándar actual del mercado Android nativo; `kotlin-metadata-jvm` alineado a `2.5.0` para Hilt |
 | 15/12/2026 | Código en inglés + comentarios educativos en español en cada archivo + commits en español | Estándar profesional del mercado para código y apoyo de aprendizaje en español |
+| 18/12/2026 | Cobro mensual siempre a fin de mes; omitir fecha del recibo en formulario manual y no alertar por ±3 días | El usuario toma lecturas y cobra a fin de mes independientemente del día de corte de SEAL; se confirma reparto proporcional del total (con IGV y cargos) |
 
 ---
 
